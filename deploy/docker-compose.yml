@@ -1,0 +1,29 @@
+services:
+  currency-app:
+    image: slugplayworking/currency-app-min:0.1.0
+    container_name: currency-app
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+    #healthcheck:
+    #  test: ["CMD", "curl", "-X", "GET", "http://currency-app:${PORT:-8000}/info/"]
+    #  interval: 30s
+    #  timeout: 5s
+    #  retries: 4
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    networks:
+      - currency-network
+    #logging:
+    #  driver: "json-file"
+    #  options:
+    #    max-size: "10m"
+    #    max-file: "3"
+    #deploy:
+    #  resources:
+    #    limits:
+    #      memory: 128M
+
+networks:
+  currency-network:
+    driver: bridge

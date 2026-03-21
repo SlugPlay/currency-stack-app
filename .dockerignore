@@ -1,0 +1,8 @@
+build/
+deploy/
+.env.example
+.env
+.git
+.gitignore
+.gitlab-ci.yml
+README.md
