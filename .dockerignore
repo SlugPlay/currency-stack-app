@@ -1,5 +1,5 @@
-build/
 deploy/
+reports/
 .env.example
 .env
 .git

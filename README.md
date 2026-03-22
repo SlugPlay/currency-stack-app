@@ -2,9 +2,19 @@
 
 ---
 
+## Структура проекта
+
+- `build/` - файлы для сборки Docker-образов.
+- `deploy/` - конфигурации `docker-compose.yml` для запуска.
+- `reports/` - артефакты и отчеты безопасности.
+- `internal/` - приватная код приложения.
+- `pkg/` - открытые вспомогательные пакеты и утилиты.
+
+---
+
 ## Запуск
 
-1.  **Создайте и настройте файл `.env`**
+### 1. Создайте и настройте файл `.env`
 
     | Переменная | Описание | Значение по умолчанию |
     |---|---|---|
@@ -14,6 +24,19 @@
     | `PORT` | Порт для запуска сервера | `8000` |
     | `CURRENCY_URL`| URL API Центробанка | `https://www.cbr.ru/scripts/XML_daily_eng.asp` |
 
+### 2а. Запуск через Docker Compose
+- **Запуск стандартной версии**
+    ```bash
+    docker compose -f deploy/docker-compose.yml --env-file .env up -d
+    ```
+
+- **Запуск защищенной версии**
+    ```bash
+    docker compose -f deploy/docker-compose.hardened.yml --env-file .env up -d
+    ```
+
+
+### 2б. Локальный запуск
 1.  **Установите зависимости:**
     ```bash
     go mod tidy
