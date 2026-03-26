@@ -1,0 +1,21 @@
+services:
+  currency-app:
+    image: slugplayworking/currency-app-min:0.1.0
+    container_name: currency-app
+    ports:
+      - "${PORT:-8000}:${PORT:-8000}"
+    healthcheck:
+      test: ["CMD", "/bin/curl", "-X", "GET", "http://localhost:${PORT:-8000}/info"]
+      interval: 30s
+      timeout: 5s
+      retries: 4
+      start_period: 15s
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    networks:
+      - currency-network
+
+networks:
+  currency-network:
+    driver: bridge
