@@ -3,9 +3,9 @@ pipeline {
 
     stages {
         stage('Linter Test') {
-            agent { docker { image 'golang:1.26.1-alpine3.23' } }
+            agent { docker { image 'golangci/golangci-lint:v2.11.4' } }
             steps {
-                sh 'go version'
+                sh 'golangci-lint run'
             }
         }
 
