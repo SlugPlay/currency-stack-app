@@ -7,7 +7,7 @@ pipeline {
             steps {
                 sh 'export GOLANGCI_LINT_CACHE=/tmp/golangci-lint'
                 sh 'export GOCACHE=/tmp/go-build'
-                sh 'export GOMODCACHE=/tmp/mod go-build'
+                sh 'export GOMODCACHE=/tmp/mod'
                 sh 'golangci-lint run'
             }
         }
