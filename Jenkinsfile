@@ -22,11 +22,10 @@ pipeline {
     stages {
         stage('Linter Test') {
             agent { docker { image 'golangci/golangci-lint:v2.11.4' } }
-            updateGitlabCommitStatus name: 'Linter Test', state: 'running'
             steps {
                 sh 'GOLANGCI_LINT_CACHE=/tmp/golangci-lint GOCACHE=/tmp/go-build GOMODCACHE=/tmp/mod golangci-lint run'
+                updateGitlabCommitStatus name: 'Linter Test', state: 'success'
             }
-            updateGitlabCommitStatus name: 'Linter Test', state: 'success'
         }
 
         stage('Unit Test') {
