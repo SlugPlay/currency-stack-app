@@ -5,10 +5,7 @@ pipeline {
         stage('Linter Test') {
             agent { docker { image 'golangci/golangci-lint:v2.11.4' } }
             steps {
-                sh 'export GOLANGCI_LINT_CACHE=/tmp/golangci-lint'
-                sh 'export GOCACHE=/tmp/go-build'
-                sh 'export GOMODCACHE=/tmp/mod'
-                sh 'golangci-lint run'
+                sh 'GOLANGCI_LINT_CACHE=/tmp/golangci-lint GOCACHE=/tmp/go-build GOMODCACHE=/tmp/mod golangci-lint run'
             }
         }
 
