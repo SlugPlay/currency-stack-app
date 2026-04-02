@@ -33,6 +33,7 @@ pipeline {
             steps {
                 gitlabCommitStatus(name: 'Build') {
                     sh 'whoami && pwd'
+                    sh 'echo "Build"'
                 }
             }
         }
