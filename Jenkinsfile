@@ -11,7 +11,7 @@ pipeline {
 
     stages {
         stage('Linter Test') {
-            agent { 
+            agent {
                 docker { image 'golangci/golangci-lint:v2.11.4' }
             }
             steps {
@@ -24,6 +24,14 @@ pipeline {
         stage('Unit Test') {
             steps {
                 gitlabCommitStatus(name: 'Unit Test') {
+                    sh 'udionoh --help'
+                }
+            }
+        }
+
+        stage('Build') {
+            steps {
+                gitlabCommitStatus(name: 'Build') {
                     sh 'whoami && pwd'
                 }
             }
