@@ -15,6 +15,7 @@ pipeline {
             triggerOnMergeRequest: true,
             branchFilterType: 'All',
             secretToken: env.WEBHOOK_SECRET
+        )
     }
 
     stages {
