@@ -2,21 +2,21 @@ pipeline {
     agent any
 
     environment {
-        WEBHOOK_SECRET = credentials('app-pipeline-webhook-secret-token')
+        WEBHOOK_SECRET = credentials('app-pipeline-webhook-token')
     }
 
     options {
         gitLabConnection('education-yadro-gitlab')
     }
 
-    // triggers {
-    //     gitlab(
-    //         triggerOnPush: true,
-    //         triggerOnMergeRequest: true,
-    //         branchFilterType: 'All',
-    //         secretToken: env.WEBHOOK_SECRET
-    //     )
-    // }
+    triggers {
+        gitlab(
+            triggerOnPush: true,
+            triggerOnMergeRequest: true,
+            branchFilterType: 'All',
+            secretToken: env.WEBHOOK_SECRET
+        )
+    }
 
     stages {
         stage('Linter Test') {
