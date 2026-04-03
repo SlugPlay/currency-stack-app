@@ -51,8 +51,8 @@ pipeline {
         }
     }
     post {
-        success { updateGitlabCommitStatus name: 'pipeline', state: 'success' }
-        failure { updateGitlabCommitStatus name: 'pipeline', state: 'failed' }
-        aborted { updateGitlabCommitStatus name: 'pipeline', state: 'canceled' }
+        success { updateGitlabCommitStatus name: 'Pipeline', state: 'success' }
+        failure { updateGitlabCommitStatus name: 'Pipeline', state: 'failed' }
+        aborted { updateGitlabCommitStatus name: 'Pipeline', state: 'canceled' }
     }
 }
