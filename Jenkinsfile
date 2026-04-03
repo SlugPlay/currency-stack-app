@@ -36,6 +36,7 @@ pipeline {
         }
 
         stage('Unit Test') {
+            agent any
             steps {
                 gitlabCommitStatus(name: 'Unit Test') {
                     sh 'echo "Unit Tests pass"'
@@ -44,6 +45,7 @@ pipeline {
         }
 
         stage('Build') {
+            agent any
             // agent {
             //     docker {
             //         image 'docker:29.3.1-dind'
