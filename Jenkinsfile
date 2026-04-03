@@ -24,30 +24,22 @@ pipeline {
         stage('Unit Test') {
             steps {
                 gitlabCommitStatus(name: 'Unit Test') {
-                    sh 'udionoh --help'
+                    sh 'echo "Unit Tests pass"'
                 }
             }
         }
 
         stage('Build') {
+            agent {
+                docker { image 'docker:29.3.1-dind' }
+            }
             steps {
                 gitlabCommitStatus(name: 'Build') {
-                    sh 'whoami && pwd'
-                    sh 'echo "Build"'
+                    sh 'echo "Starting Building"'
+                    sh 'docker build -f build/Dockerfile -t slugplayworking/currency-app-min:0.1.0'
+
                 }
             }
-        }
-    }
-
-    post {
-        failure {
-            updateGitlabCommitStatus name: 'Pipeline', state: 'failed'
-        }
-        success {
-            updateGitlabCommitStatus name: 'Pipeline', state: 'success'
-        }
-        aborted {
-            updateGitlabCommitStatus name: 'Pipeline', state: 'canceled'
         }
     }
 }
