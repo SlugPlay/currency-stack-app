@@ -36,7 +36,7 @@ pipeline {
             steps {
                 gitlabCommitStatus(name: 'Build') {
                     sh 'echo "Starting Building"'
-                    sh 'docker build -f build/Dockerfile -t slugplayworking/currency-app-min:0.1.0'
+                    sh 'docker build -f build/Dockerfile -t slugplayworking/currency-app-min:0.1.0 .'
 
                 }
             }
