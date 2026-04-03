@@ -1,6 +1,10 @@
 pipeline {
     agent any
 
+    environment {
+        WEBHOOK_SECRET = credentials('app-pipeline-webhook-secret-token')
+    }
+
     options {
         gitLabConnection('education-yadro-gitlab')
     }
@@ -10,7 +14,7 @@ pipeline {
             triggerOnPush: true,
             triggerOnMergeRequest: true,
             branchFilterType: 'All',
-            secretToken: credentials('app-pipeline-webhook-secret-token'))
+            secretToken: env.WEBHOOK_SECRET
     }
 
     stages {
