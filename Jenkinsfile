@@ -42,7 +42,7 @@ pipeline {
             agent {
                 docker {
                     image 'docker:29.3.1-dind'
-                    args '-v /var/run/docker.sock:/var/run/docker.sock'
+                    args '-v /var/run/docker.sock:/var/run/docker.sock -u root'
                     }
             }
             steps {
