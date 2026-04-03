@@ -6,7 +6,11 @@ pipeline {
     }
 
     triggers {
-        gitlab(triggerOnPush: true, triggerOnMergeRequest: true, branchFilterType: 'All')
+        gitlab(
+            triggerOnPush: true,
+            triggerOnMergeRequest: true,
+            branchFilterType: 'All',
+            secretToken: credentials('app-pipeline-webhook-secret-token'))
     }
 
     stages {
@@ -31,7 +35,10 @@ pipeline {
 
         stage('Build') {
             agent {
-                docker { image 'docker:29.3.1-dind' }
+                docker {
+                    image 'docker:29.3.1-dind'
+                    args '-v /var/run/docker.sock:/var/run/docker.sock'
+                    }
             }
             steps {
                 gitlabCommitStatus(name: 'Build') {
@@ -42,5 +49,10 @@ pipeline {
                 }
             }
         }
+    }
+    post {
+        success { updateGitlabCommitStatus name: 'pipeline', state: 'success' }
+        failure { updateGitlabCommitStatus name: 'pipeline', state: 'failed' }
+        aborted { updateGitlabCommitStatus name: 'pipeline', state: 'canceled' }
     }
 }
