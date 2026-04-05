@@ -71,6 +71,7 @@ pipeline {
                             ls -al
                         '
                     """
+                }
             }
         }
     }
