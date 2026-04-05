@@ -64,7 +64,7 @@ pipeline {
         stage('Deploy') {
             agent any
             when {
-                branch 'm.nasonov/basic-cicd'
+                expression { env.gitlabBranch == 'm.nasonov/basic-cicd' }
             }
             steps {
                 sh 'ls -al'
