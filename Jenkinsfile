@@ -40,7 +40,6 @@ pipeline {
             steps {
                 gitlabCommitStatus(name: 'Unit Test') {
                     sh 'echo "Unit Tests pass"'
-                    sh 'env | sort'
                 }
             }
         }
