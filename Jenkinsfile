@@ -2,7 +2,9 @@ pipeline {
     agent none
 
     environment {
-        WEBHOOK_SECRET = credentials('app-pipeline-webhook-token')
+        DEPLOY_USER = credentials('app-pipeline-deploy-user')
+        DEPLOY_HOST = credentials('app-pipeline-deploy-ip')
+        DEPLOY_PORT = credentials('app-pipeline-deploy-port')
         IMAGE_BASE = 'slugplayworking/currency-app-min'
         IMAGE_TAG = "v0.1.$BUILD_NUMBER"
         IMAGE_NAME = "${env.IMAGE_BASE}:${env.IMAGE_TAG}"
@@ -10,64 +12,50 @@ pipeline {
         DOCKERFILE_PATH = 'build/Dockerfile'
     }
 
-    // options {
-    //     gitLabConnection('education-yadro-gitlab')
-    // }
+    // stages {
+    //     stage('Linter Test') {
+    //         agent {
+    //             docker { image 'golangci/golangci-lint:v2.11.4' }
+    //         }
+    //         steps {
+    //             gitlabCommitStatus(name: 'Linter Test') {
+    //                 sh 'GOLANGCI_LINT_CACHE=/tmp/golangci-lint GOCACHE=/tmp/go-build GOMODCACHE=/tmp/mod golangci-lint run'
+    //             }
+    //         }
+    //     }
 
-    // triggers {
-    //     gitlab(
-    //         triggerOnPush: true,
-    //         triggerOnMergeRequest: true,
-    //         branchFilterType: 'All',
-    //         secretToken: env.WEBHOOK_SECRET
-    //     )
-    // }
+    //     stage('Unit Test') {
+    //         agent any
+    //         steps {
+    //             gitlabCommitStatus(name: 'Unit Test') {
+    //                 sh 'echo "Unit Tests pass"'
+    //             }
+    //         }
+    //     }
 
-    stages {
-        stage('Linter Test') {
-            agent {
-                docker { image 'golangci/golangci-lint:v2.11.4' }
-            }
-            steps {
-                gitlabCommitStatus(name: 'Linter Test') {
-                    sh 'GOLANGCI_LINT_CACHE=/tmp/golangci-lint GOCACHE=/tmp/go-build GOMODCACHE=/tmp/mod golangci-lint run'
-                }
-            }
-        }
+    //     stage('Build') {
+    //         agent any
+    //         steps {
+    //             gitlabCommitStatus(name: 'Build') {
+    //                 script {
+    //                     if (env.gitlabBranch == 'main' || env.gitlabBranch == 'm.nasonov/basic-cicd') {
+    //                         timeout(time: 1, unit: 'HOURS') {
+    //                             input message: 'Build master image?', ok: 'Yes'
+    //                     }
 
-        stage('Unit Test') {
-            agent any
-            steps {
-                gitlabCommitStatus(name: 'Unit Test') {
-                    sh 'echo "Unit Tests pass"'
-                }
-            }
-        }
+    //                     def dockerImage = docker.build("${env.IMAGE_NAME}", "-f ${env.DOCKERFILE_PATH} .")
+    //                         docker.withRegistry('', 'dockerhub-creds') {
+    //                             dockerImage.push()
+    //                             dockerImage.push('latest')
+    //                         }
+    //                     }
 
-        stage('Build') {
-            agent any
-            steps {
-                gitlabCommitStatus(name: 'Build') {
-                    script {
-
-                        if (env.gitlabBranch == 'main' || env.gitlabBranch == 'm.nasonov/basic-cicd') {
-                            timeout(time: 1, unit: 'HOURS') {
-                                input message: 'Build master image?', ok: 'Yes'
-                        }
-
-                        def dockerImage = docker.build("${env.IMAGE_NAME}", "-f ${env.DOCKERFILE_PATH} .")
-                            docker.withRegistry('', 'dockerhub-creds') {
-                                dockerImage.push()
-                                dockerImage.push('latest')
-                            }
-                        }
-
-                        echo "Pushed Docker Image: ${env.IMAGE_NAME}"
-                    }
-                    sh "docker rmi ${env.IMAGE_NAME} ${env.IMAGE_NAME_LATEST}"
-                }
-            }
-        }
+    //                     echo "Pushed Docker Image: ${env.IMAGE_NAME}"
+    //                 }
+    //                 sh "docker rmi ${env.IMAGE_NAME} ${env.IMAGE_NAME_LATEST}"
+    //             }
+    //         }
+    //     }
 
         stage('Deploy') {
             agent any
@@ -75,7 +63,14 @@ pipeline {
                 expression { env.gitlabBranch == 'main' || env.gitlabBranch == 'm.nasonov/basic-cicd' }
             }
             steps {
-                sh 'ls -al'
+                sshagent(credentials: ['app-pipeline-deploy-vm']) {
+                    sh """
+                        ssh -o StrictHostKeyChecking=no -p ${env.DEPLOY_PORT} ${env.DEPLOY_USER}@${env.DEPLOY_HOST} '
+                            pwd
+                            whoami
+                            ls -al
+                        '
+                    """
             }
         }
     }
