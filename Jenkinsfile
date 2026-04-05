@@ -62,7 +62,7 @@ pipeline {
         //     }
         // }
 
-        stage('Deploy')
+        stage('Deploy') {
             agent any
             when {
                 branch 'm.nasonov/basic-cicd'
@@ -70,6 +70,7 @@ pipeline {
             steps {
                 sh 'ls -al'
             }
+        }
     }
     post {
         success { updateGitlabCommitStatus name: 'Pipeline', state: 'success' }
