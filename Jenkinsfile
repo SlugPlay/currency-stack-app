@@ -5,6 +5,7 @@ pipeline {
         DEPLOY_USER = credentials('app-pipeline-deploy-user')
         DEPLOY_HOST = credentials('app-pipeline-deploy-ip')
         DEPLOY_PORT = credentials('app-pipeline-deploy-port')
+        DEPLOY_PATH = credentials('app-pipeline-deploy-path')
         IMAGE_BASE = 'slugplayworking/currency-app-min'
         IMAGE_TAG = "v0.1.$BUILD_NUMBER"
         IMAGE_NAME = "${env.IMAGE_BASE}:${env.IMAGE_TAG}"
@@ -63,12 +64,21 @@ pipeline {
                 expression { env.gitlabBranch == 'main' || env.gitlabBranch == 'm.nasonov/basic-cicd' }
             }
             steps {
+                // add image name to env
+                sh 'echo "IMAGE_NAME=${IMAGE_NAME}" >> ./.env'
+
+                // send files
+                sshagent(credentials: ['app-pipeline-deploy-vm']) {
+                    sh '''
+                        scp -o StrictHostKeyChecking=no -P ${DEPLOY_PORT} .env docker-compose.hardened.yml ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}
+                    '''
+
+                // deploy app
                 sshagent(credentials: ['app-pipeline-deploy-vm']) {
                     sh '''
                         ssh -o StrictHostKeyChecking=no -p ${DEPLOY_PORT} ${DEPLOY_USER}@${DEPLOY_HOST} '
-                            pwd
-                            whoami
-                            ls -al
+                            cd ${DEPLOY_PATH}
+                            docker compose -f ./docker-compose.hardened.yml --env-file ./.env up -d
                         '
                     '''
                 }
