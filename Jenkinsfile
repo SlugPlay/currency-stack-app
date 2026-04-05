@@ -70,13 +70,13 @@ pipeline {
             }
             steps {
                 // add image name to env
-                sh 'cp ${DEPLOY_ENV} /tmp/.env'
-                sh 'echo "IMAGE_NAME=${IMAGE_NAME}" >> /tmp/.env'
+                sh 'cp ${DEPLOY_ENV} ${WORKSPACE}/.env'
+                sh 'echo "IMAGE_NAME=${IMAGE_NAME}" >> ${WORKSPACE}/.env'
 
                 // send files
                 sshagent(credentials: ['app-pipeline-deploy-vm']) {
                     sh '''
-                        scp -o StrictHostKeyChecking=no -P ${DEPLOY_PORT} /tmp/.env deploy/docker-compose.hardened.yml ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}
+                        scp -o StrictHostKeyChecking=no -P ${DEPLOY_PORT} ${WORKSPACE}/.env deploy/docker-compose.hardened.yml ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}
                     '''
                 }
                 // deploy app
