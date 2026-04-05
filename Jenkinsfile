@@ -4,24 +4,24 @@ pipeline {
     environment {
         WEBHOOK_SECRET = credentials('app-pipeline-webhook-token')
         IMAGE_BASE = 'slugplayworking/currency-app-min'
-        IMAGE_TAG = "v$BUILD_NUMBER"
+        IMAGE_TAG = "v0.1.$BUILD_NUMBER"
         IMAGE_NAME = "${env.IMAGE_BASE}:${env.IMAGE_TAG}"
         IMAGE_NAME_LATEST = "${env.IMAGE_BASE}:latest"
         DOCKERFILE_PATH = "build/Dockerfile"
     }
 
-    options {
-        gitLabConnection('education-yadro-gitlab')
-    }
+    // options {
+    //     gitLabConnection('education-yadro-gitlab')
+    // }
 
-    triggers {
-        gitlab(
-            triggerOnPush: true,
-            triggerOnMergeRequest: true,
-            branchFilterType: 'All',
-            secretToken: env.WEBHOOK_SECRET
-        )
-    }
+    // triggers {
+    //     gitlab(
+    //         triggerOnPush: true,
+    //         triggerOnMergeRequest: true,
+    //         branchFilterType: 'All',
+    //         secretToken: env.WEBHOOK_SECRET
+    //     )
+    // }
 
     stages {
         stage('Linter Test') {
@@ -46,12 +46,6 @@ pipeline {
 
         stage('Build') {
             agent any
-            // agent {
-            //     docker {
-            //         image 'docker:29.3.1-dind'
-            //         args '-v /var/run/docker.sock:/var/run/docker.sock -u root'
-            //         }
-            // }
             steps {
                 gitlabCommitStatus(name: 'Build') {
                     script {
