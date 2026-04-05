@@ -65,11 +65,11 @@ pipeline {
             steps {
                 sshagent(credentials: ['app-pipeline-deploy-vm']) {
                     sh '''
-                        ssh -o StrictHostKeyChecking=no -p ${env.DEPLOY_PORT} ${env.DEPLOY_USER}@${env.DEPLOY_HOST} '
+                        ssh -o StrictHostKeyChecking=no -p ${env.DEPLOY_PORT} ${env.DEPLOY_USER}@${env.DEPLOY_HOST} "
                             pwd
                             whoami
                             ls -al
-                        '
+                        "
                     '''
                 }
             }
