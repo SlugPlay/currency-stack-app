@@ -7,7 +7,7 @@ pipeline {
         IMAGE_TAG = "v0.1.$BUILD_NUMBER"
         IMAGE_NAME = "${env.IMAGE_BASE}:${env.IMAGE_TAG}"
         IMAGE_NAME_LATEST = "${env.IMAGE_BASE}:latest"
-        DOCKERFILE_PATH = "build/Dockerfile"
+        DOCKERFILE_PATH = 'build/Dockerfile'
     }
 
     // options {
@@ -44,27 +44,35 @@ pipeline {
             }
         }
 
-        // stage('Build') {
-        //     agent any
-        //     steps {
-        //         gitlabCommitStatus(name: 'Build') {
-        //             script {
-        //                 def dockerImage = docker.build("${env.IMAGE_NAME}", "-f ${env.DOCKERFILE_PATH} .")
-        //                 docker.withRegistry('', 'dockerhub-creds') {
-        //                     dockerImage.push()
-        //                     dockerImage.push("latest")
-        //                 }
-        //                 echo "Pushed Docker Image: ${env.IMAGE_NAME}"
-        //             }
-        //             sh "docker rmi ${env.IMAGE_NAME} ${env.IMAGE_NAME_LATEST}"
-        //         }
-        //     }
-        // }
+        stage('Build') {
+            agent any
+            steps {
+                gitlabCommitStatus(name: 'Build') {
+                    script {
+
+                        if (env.gitlabBranch == 'main' || env.gitlabBranch == 'm.nasonov/basic-cicd') {
+                            timeout(time: 1, unit: 'HOURS') {
+                                input message: 'Build master image?', ok: 'Yes'
+                        }
+
+                        def dockerImage = docker.build("${env.IMAGE_NAME}", "-f ${env.DOCKERFILE_PATH} .")
+                            docker.withRegistry('', 'dockerhub-creds') {
+                                dockerImage.push()
+                                dockerImage.push('latest')
+                            }
+                        }
+
+                        echo "Pushed Docker Image: ${env.IMAGE_NAME}"
+                    }
+                    sh "docker rmi ${env.IMAGE_NAME} ${env.IMAGE_NAME_LATEST}"
+                }
+            }
+        }
 
         stage('Deploy') {
             agent any
             when {
-                expression { env.gitlabBranch == 'm.nasonov/basic-cicd' }
+                expression { env.gitlabBranch == 'main' || env.gitlabBranch == 'm.nasonov/basic-cicd' }
             }
             steps {
                 sh 'ls -al'
