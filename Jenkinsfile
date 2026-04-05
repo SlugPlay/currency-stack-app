@@ -44,22 +44,22 @@ pipeline {
             }
         }
 
-        stage('Build') {
-            agent any
-            steps {
-                gitlabCommitStatus(name: 'Build') {
-                    script {
-                        def dockerImage = docker.build("${env.IMAGE_NAME}", "-f ${env.DOCKERFILE_PATH} .")
-                        docker.withRegistry('', 'dockerhub-creds') {
-                            dockerImage.push()
-                            dockerImage.push("latest")
-                        }
-                        echo "Pushed Docker Image: ${env.IMAGE_NAME}"
-                    }
-                    sh "docker rmi ${env.IMAGE_NAME} ${env.IMAGE_NAME_LATEST}"
-                }
-            }
-        }
+        // stage('Build') {
+        //     agent any
+        //     steps {
+        //         gitlabCommitStatus(name: 'Build') {
+        //             script {
+        //                 def dockerImage = docker.build("${env.IMAGE_NAME}", "-f ${env.DOCKERFILE_PATH} .")
+        //                 docker.withRegistry('', 'dockerhub-creds') {
+        //                     dockerImage.push()
+        //                     dockerImage.push("latest")
+        //                 }
+        //                 echo "Pushed Docker Image: ${env.IMAGE_NAME}"
+        //             }
+        //             sh "docker rmi ${env.IMAGE_NAME} ${env.IMAGE_NAME_LATEST}"
+        //         }
+        //     }
+        // }
     }
     post {
         success { updateGitlabCommitStatus name: 'Pipeline', state: 'success' }
