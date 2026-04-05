@@ -12,7 +12,7 @@ pipeline {
         DOCKERFILE_PATH = 'build/Dockerfile'
     }
 
-    // stages {
+    stages {
     //     stage('Linter Test') {
     //         agent {
     //             docker { image 'golangci/golangci-lint:v2.11.4' }
