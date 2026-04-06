@@ -4,7 +4,6 @@ pipeline {
     environment {
         IMAGE_BASE = 'slugplayworking/currency-app-min'
         IMAGE_TAG = "0.1.$BUILD_NUMBER"
-        IMAGE_NAME = "${env.IMAGE_BASE}:${env.IMAGE_TAG}"
         IMAGE_NAME_LATEST = "${env.IMAGE_BASE}:latest"
         DOCKERFILE_PATH = 'build/Dockerfile'
     }
@@ -40,10 +39,10 @@ pipeline {
                         if (env.gitlabBranch == 'main') {
                             timeout(time: 1, unit: 'HOURS') {
                                 input message: 'Build main image?', ok: 'Yes'
-                            env.IMAGE_NAME = "${env.IMAGE_NAME}-main"
+                            env.IMAGE_NAME = "${env.IMAGE_BASE}:${env.IMAGE_TAG}-main"
                             }
                         } else {
-                            env.IMAGE_NAME = "${env.IMAGE_NAME}-${env.GIT_COMMIT[0..7]}"
+                            env.IMAGE_NAME = "${env.IMAGE_BASE}:${env.IMAGE_TAG}-${env.GIT_COMMIT[0..7]}"
                         }
 
                         def dockerImage = docker.build("${env.IMAGE_NAME}", "-f ${env.DOCKERFILE_PATH} .")
