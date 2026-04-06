@@ -90,7 +90,7 @@ pipeline {
 
                             cd ${DEPLOY_PATH}
                             docker compose -f ./docker-compose.hardened.yml --env-file ./.env up -d
-                        ENDSSH
+                        'ENDSSH'
                     '''
                 }
                 sh 'echo "Deployed Succesfully"'
