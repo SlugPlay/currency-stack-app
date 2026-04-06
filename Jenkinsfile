@@ -41,6 +41,7 @@ pipeline {
                             timeout(time: 1, unit: 'HOURS') {
                                 input message: 'Build main image?', ok: 'Yes'
                             env.IMAGE_NAME = "${env.IMAGE_NAME}-main"
+                            }
                         } else {
                             env.IMAGE_NAME = "${env.IMAGE_NAME}-${env.GIT_COMMIT[0..7]}"
                         }
