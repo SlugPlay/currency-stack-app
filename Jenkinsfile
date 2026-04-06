@@ -3,7 +3,7 @@ pipeline {
 
     environment {
         IMAGE_BASE = 'slugplayworking/currency-app-min'
-        IMAGE_TAG = "v0.1.$BUILD_NUMBER"
+        IMAGE_TAG = "0.1.$BUILD_NUMBER"
         IMAGE_NAME = "${env.IMAGE_BASE}:${env.IMAGE_TAG}"
         IMAGE_NAME_LATEST = "${env.IMAGE_BASE}:latest"
         DOCKERFILE_PATH = 'build/Dockerfile'
@@ -28,7 +28,6 @@ pipeline {
             steps {
                 gitlabCommitStatus(name: 'II. Unit Test') {
                     sh 'echo "Unit Tests pass"'
-                    sh 'echo "Test"'
                 }
             }
         }
@@ -38,9 +37,12 @@ pipeline {
             steps {
                 gitlabCommitStatus(name: 'III. Build') {
                     script {
-                        if (env.gitlabBranch == 'main' || env.gitlabBranch == 'm.nasonov/basic-cicd') {
+                        if (env.gitlabBranch == 'main') {
                             timeout(time: 1, unit: 'HOURS') {
                                 input message: 'Build main image?', ok: 'Yes'
+                            env.IMAGE_NAME = "${env.IMAGE_NAME}-main"
+                        } else {
+                            env.IMAGE_NAME = "${env.IMAGE_NAME}-${env.GIT_COMMIT[0..7]}"
                         }
 
                         def dockerImage = docker.build("${env.IMAGE_NAME}", "-f ${env.DOCKERFILE_PATH} .")
@@ -68,7 +70,7 @@ pipeline {
                 DEPLOY_ENV = credentials('app-pipeline-env-file')
             }
             when {
-                expression { env.gitlabBranch == 'main' || env.gitlabBranch == 'm.nasonov/basic-cicd' }
+                expression { env.gitlabBranch == 'main' }
             }
             steps {
                 gitlabCommitStatus(name: 'IV. Deploy') {
@@ -76,6 +78,10 @@ pipeline {
                     sh 'chown -R 1000:1000 ./'
                     sh 'cat ${DEPLOY_ENV} > ./.env'
                     sh 'echo -n "\nIMAGE_NAME=${IMAGE_NAME}" >> ./.env'
+
+                    // configure env
+                    sh 'sed -i "s|VERSION=.*|VERSION=${IMAGE_TAG}|" ./.env'
+                    sh 'sed -i "s|AUTHOR=.*|AUTHOR=${gitlabUserName}|" ./.env'
 
                     // send files
                     sshagent(credentials: ['app-pipeline-deploy-vm']) {

@@ -16,13 +16,13 @@
 
 ### 1. Создайте и настройте файл `.env`
 
-    | Переменная | Описание | Значение по умолчанию |
-    |---|---|---|
-    | `SERVICE_NAME` | Имя сервиса | `currency` |
-    | `VERSION` | Версия приложения | `1.0.0` |
-    | `AUTHOR` | Автор | `m.nasonov` |
-    | `PORT` | Порт для запуска сервера | `8000` |
-    | `CURRENCY_URL`| URL API Центробанка | `https://www.cbr.ru/scripts/XML_daily_eng.asp` |
+| Переменная | Описание | Значение по умолчанию |
+|---|---|---|
+| `SERVICE_NAME` | Имя сервиса | `currency` |
+| `VERSION` | Версия приложения | `1.0.0` |
+| `AUTHOR` | Автор | `m.nasonov` |
+| `PORT` | Порт для запуска сервера | `8000` |
+| `CURRENCY_URL`| URL API Центробанка | `https://www.cbr.ru/scripts/XML_daily_eng.asp` |
 
 ### 2а. Запуск через Docker Compose
 - **Запуск стандартной версии**
