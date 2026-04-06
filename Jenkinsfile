@@ -15,8 +15,10 @@ pipeline {
                 docker { image 'golangci/golangci-lint:v2.11.4' }
             }
             steps {
-                gitlabCommitStatus(name: 'Linter Test') {
-                    sh 'GOLANGCI_LINT_CACHE=/tmp/golangci-lint GOCACHE=/tmp/go-build GOMODCACHE=/tmp/mod golangci-lint run'
+                gitlabBuilds(builds: ['I. Lint', 'II. Unit Test', 'III. Build']) {
+                    gitlabCommitStatus(name: 'I. Lint') {
+                        sh 'GOLANGCI_LINT_CACHE=/tmp/golangci-lint GOCACHE=/tmp/go-build GOMODCACHE=/tmp/mod golangci-lint run'
+                    }
                 }
             }
         }
@@ -24,7 +26,7 @@ pipeline {
         stage('Unit Test') {
             agent any
             steps {
-                gitlabCommitStatus(name: 'Unit Test') {
+                gitlabCommitStatus(name: 'II. Unit Test') {
                     sh 'echo "Unit Tests pass"'
                     sh 'echo "Test"'
                 }
@@ -34,11 +36,11 @@ pipeline {
         stage('Build') {
             agent any
             steps {
-                gitlabCommitStatus(name: 'Build') {
+                gitlabCommitStatus(name: 'III. Build') {
                     script {
                         if (env.gitlabBranch == 'main' || env.gitlabBranch == 'm.nasonov/basic-cicd') {
                             timeout(time: 1, unit: 'HOURS') {
-                                input message: 'Build master image?', ok: 'Yes'
+                                input message: 'Build main image?', ok: 'Yes'
                         }
 
                         def dockerImage = docker.build("${env.IMAGE_NAME}", "-f ${env.DOCKERFILE_PATH} .")
@@ -69,39 +71,37 @@ pipeline {
                 expression { env.gitlabBranch == 'main' || env.gitlabBranch == 'm.nasonov/basic-cicd' }
             }
             steps {
-                // add image name to env
-                sh 'chown -R 1000:1000 ./'
-                sh 'cat ${DEPLOY_ENV} > ./.env'
-                sh 'echo -n "\nIMAGE_NAME=${IMAGE_NAME}" >> ./.env'
+                gitlabCommitStatus(name: 'IV. Deploy') {
+                    // add image name to env
+                    sh 'chown -R 1000:1000 ./'
+                    sh 'cat ${DEPLOY_ENV} > ./.env'
+                    sh 'echo -n "\nIMAGE_NAME=${IMAGE_NAME}" >> ./.env'
 
-                // send files
-                sshagent(credentials: ['app-pipeline-deploy-vm']) {
-                    sh '''
-                        scp -o StrictHostKeyChecking=no -P ${DEPLOY_PORT} ./.env deploy/docker-compose.hardened.yml ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}
-                    '''
+                    // send files
+                    sshagent(credentials: ['app-pipeline-deploy-vm']) {
+                        sh '''
+                            scp -o StrictHostKeyChecking=no -P ${DEPLOY_PORT} ./.env deploy/docker-compose.hardened.yml ${DEPLOY_USER}@${DEPLOY_HOST}:${DEPLOY_PATH}
+                        '''
+                    }
+                    // deploy app
+                    sshagent(credentials: ['app-pipeline-deploy-vm']) {
+                        sh '''
+                            ssh -o StrictHostKeyChecking=no -p ${DEPLOY_PORT} ${DEPLOY_USER}@${DEPLOY_HOST} bash -s "${DEPLOY_PATH}" << 'ENDSSH'
+                                set -e
+
+                                DEPLOY_PATH="$1"
+
+                                cd ${DEPLOY_PATH}
+                                docker compose -f ./docker-compose.hardened.yml --env-file ./.env up -d
+ENDSSH
+                        '''
+                    }
+                    sh 'echo "Deployed Succesfully"'
                 }
-                // deploy app
-                sshagent(credentials: ['app-pipeline-deploy-vm']) {
-                    sh '''
-                        ssh -o StrictHostKeyChecking=no -p ${DEPLOY_PORT} ${DEPLOY_USER}@${DEPLOY_HOST} bash -s "${DEPLOY_PATH}" << 'ENDSSH'
-                            set -e
-
-                            DEPLOY_PATH="$1"
-
-                            cd ${DEPLOY_PATH}
-                            docker compose -f ./docker-compose.hardened.yml --env-file ./.env up -d
-                        'ENDSSH'
-                    '''
-                }
-                sh 'echo "Deployed Succesfully"'
             }
         }
     }
     post {
-        success { updateGitlabCommitStatus name: 'Pipeline', state: 'success' }
-        failure { updateGitlabCommitStatus name: 'Pipeline', state: 'failed' }
-        aborted { updateGitlabCommitStatus name: 'Pipeline', state: 'canceled' }
-
         always {
             cleanWs()
         }
