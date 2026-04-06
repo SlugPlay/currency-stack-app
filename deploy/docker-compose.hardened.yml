@@ -1,6 +1,6 @@
 services:
   currency-app:
-    image: ${IMAGE_NAME}
+    image: ${IMAGE_NAME:-slugplayworking/currency-app-min:latest}
     container_name: currency-app
     ports:
       - "${PORT:-8000}:${PORT:-8000}"

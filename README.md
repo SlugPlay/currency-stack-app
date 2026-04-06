@@ -24,6 +24,7 @@
 | `AUTHOR` | Автор | `m.nasonov` |
 | `PORT` | Порт для запуска сервера | `8000` |
 | `CURRENCY_URL`| URL API Центробанка | `https://www.cbr.ru/scripts/XML_daily_eng.asp` |
+| `IMAGE_NAME` | Полное название контейнера для запуска через Compose | `slugplayworking/currency-app-min:latest` |
 
 ### 2а. Запуск через Docker Compose
 - **Запуск стандартной версии**

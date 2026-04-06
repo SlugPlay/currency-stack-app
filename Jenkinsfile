@@ -72,12 +72,10 @@ pipeline {
             }
             steps {
                 gitlabCommitStatus(name: 'IV. Deploy') {
-                    // add image name to env
+                    // configure env
                     sh 'chown -R 1000:1000 ./'
                     sh 'cat ${DEPLOY_ENV} > ./.env'
-                    sh 'echo -n "\nIMAGE_NAME=${IMAGE_NAME}" >> ./.env'
-
-                    // configure env
+                    sh 'sed -i "s|IMAGE_NAME=.*|IMAGE_NAME=${IMAGE_NAME}|" ./.env'
                     sh 'sed -i "s|VERSION=.*|VERSION=${IMAGE_TAG}|" ./.env'
                     sh 'sed -i "s|AUTHOR=.*|AUTHOR=${gitlabUserName}|" ./.env'
 
