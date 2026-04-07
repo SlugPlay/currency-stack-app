@@ -50,13 +50,15 @@ func (c *CBRFClient) FetchRates(date string) ([]currency.Currency, error) {
 	req.Header.Set("User-Agent", "Mozilla/5.0")
 
 	resp, _ := c.httpClient.Do(req)
-	defer resp.Body.Close()
+	defer func() {
+		_ = resp.Body.Close()
+	}()
 
 	var CBRFResponseDTO CBRFResponseDTO
 	decoder := xml.NewDecoder(resp.Body)
 	decoder.CharsetReader = charset.NewReaderLabel
 
-	decoder.Decode(&CBRFResponseDTO)
+	_ = decoder.Decode(&CBRFResponseDTO)
 
 	return mapper(CBRFResponseDTO), nil
 }

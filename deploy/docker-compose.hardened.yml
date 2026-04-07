@@ -1,6 +1,6 @@
 services:
   currency-app:
-    image: slugplayworking/currency-app-min:0.1.0@sha256:cc7ca61d6f30b40b328a65845fa33ca9168342e99f87ce63c1b72e07814cac49
+    image: ${IMAGE_NAME:-slugplayworking/currency-app-min:latest}
     container_name: currency-app
     ports:
       - "${PORT:-8000}:${PORT:-8000}"
@@ -12,7 +12,7 @@ services:
       start_period: 15s
     restart: unless-stopped
     env_file:
-      - ../.env
+      - .env
     networks:
       - currency-network
     logging:
