@@ -16,17 +16,17 @@ func main() {
 
 	health.NewHandler(conf, mainRouter)
 
-	cbrfClient := client.NewCBRFClient(conf.Currency.URL)
+	cbrfClient := client.NewCBRFClient(conf.URL)
 	currencyService := currency.NewService(cbrfClient)
 	currency.NewHandler(conf, currencyService, mainRouter)
 
 	httpServer := &http.Server{
-		Addr:    conf.App.Port,
+		Addr:    conf.Port,
 		Handler: mainRouter,
 	}
 
-	log.Printf("Application started on port %s", conf.App.Port)
+	log.Printf("Application started on port %s", conf.Port)
 
-	httpServer.ListenAndServe()
+	_ = httpServer.ListenAndServe()
 
 }

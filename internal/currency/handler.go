@@ -55,7 +55,7 @@ func (h *Handler) GetCurrency() http.HandlerFunc {
 		}
 
 		resp := CurrencyResponseDTO{
-			Service: h.Conf.App.ServiceName,
+			Service: h.Conf.ServiceName,
 			Data:    ratesProcessed,
 		}
 

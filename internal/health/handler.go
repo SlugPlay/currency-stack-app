@@ -28,9 +28,9 @@ func (h *Handler) GetInfo() http.HandlerFunc {
 		log.Println("Get /info request")
 
 		resp := InfoResponseDTO{
-			Version: h.Conf.App.Version,
-			Service: h.Conf.App.ServiceName,
-			Author:  h.Conf.App.Author,
+			Version: h.Conf.Version,
+			Service: h.Conf.ServiceName,
+			Author:  h.Conf.Author,
 		}
 		res.JSON(w, http.StatusOK, resp)
 
