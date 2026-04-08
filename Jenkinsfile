@@ -9,15 +9,21 @@ pipeline {
     }
 
     stages {
+        stage('Init') {
+            steps {
+                gitlabBuilds(builds: ['I. Lint', 'II. Unit Test', 'III. Build']) {
+                    sh 'echo "Initalize all steps of job!"'
+                }
+            }
+        }
+
         stage('Linter Test') {
             agent {
                 docker { image 'golangci/golangci-lint:v2.11.4' }
             }
             steps {
-                gitlabBuilds(builds: ['I. Lint', 'II. Unit Test', 'III. Build']) {
-                    gitlabCommitStatus(name: 'I. Lint') {
-                        sh 'GOLANGCI_LINT_CACHE=/tmp/golangci-lint GOCACHE=/tmp/go-build GOMODCACHE=/tmp/mod golangci-lint run'
-                    }
+                gitlabCommitStatus(name: 'I. Lint') {
+                    sh 'GOLANGCI_LINT_CACHE=/tmp/golangci-lint GOCACHE=/tmp/go-build GOMODCACHE=/tmp/mod golangci-lint run'
                 }
             }
         }
