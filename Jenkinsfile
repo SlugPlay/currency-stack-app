@@ -13,7 +13,7 @@ pipeline {
         stage('Init') {
             steps {
                 gitlabBuilds(builds: ['I. Lint', 'II. Unit Test', 'III. Build']) {
-                    sh 'echo "Initalize all steps of job in Gitlab CI!"'
+                    sh 'echo "Initalize all steps of job in GitLab CI!"'
                 }
             }
         }
