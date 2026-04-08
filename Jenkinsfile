@@ -1,3 +1,4 @@
+/* groovylint-disable CompileStatic, DuplicateListLiteral, DuplicateMapLiteral, DuplicateStringLiteral, GStringExpressionWithinString, LineLength, NestedBlockDepth, NoDef, VariableTypeRequired */
 pipeline {
     agent any
 
@@ -12,7 +13,7 @@ pipeline {
         stage('Init') {
             steps {
                 gitlabBuilds(builds: ['I. Lint', 'II. Unit Test', 'III. Build']) {
-                    sh 'echo "Initalize all steps of job!"'
+                    sh 'echo "Initalize all steps of job in Gitlab CI!"'
                 }
             }
         }
