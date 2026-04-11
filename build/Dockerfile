@@ -7,8 +7,8 @@ RUN go mod download
 
 COPY . .
 
-RUN /bin/sh ./build/static-curl/build.sh
-RUN mv /tmp/release/curl* /tmp/release/curl
+RUN /bin/sh ./build/static-curl/build.sh && \
+    mv /tmp/release/curl* /tmp/release/curl
 
 RUN CGO_ENABLED=0 GOOS=linux go build -o main ./main.go
 
