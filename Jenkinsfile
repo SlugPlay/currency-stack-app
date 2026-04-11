@@ -1,6 +1,6 @@
 /* groovylint-disable CompileStatic, DuplicateListLiteral, DuplicateMapLiteral, DuplicateStringLiteral, GStringExpressionWithinString, LineLength, NestedBlockDepth, NoDef, VariableTypeRequired */
 pipeline {
-    agent any
+    agent { label 'docker-runner'}
 
     environment {
         IMAGE_BASE = 'slugplayworking/currency-app-min'
@@ -20,7 +20,10 @@ pipeline {
 
         stage('Linter Test') {
             agent {
-                docker { image 'golangci/golangci-lint:v2.11.4' }
+                docker {
+                    image 'golangci/golangci-lint:v2.11.4'
+                    reuseNode true
+                }
             }
             steps {
                 gitlabCommitStatus(name: 'I. Lint') {
@@ -30,7 +33,6 @@ pipeline {
         }
 
         stage('Unit Test') {
-            agent any
             steps {
                 gitlabCommitStatus(name: 'II. Unit Test') {
                     sh 'echo "Unit Tests pass"'
@@ -39,7 +41,6 @@ pipeline {
         }
 
         stage('Build') {
-            agent any
             steps {
                 gitlabCommitStatus(name: 'III. Build') {
                     script {
@@ -65,7 +66,6 @@ pipeline {
         }
 
         stage('Deploy') {
-            agent any
 
             environment {
                 DEPLOY_USER = credentials('app-pipeline-deploy-user')
