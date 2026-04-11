@@ -1,6 +1,6 @@
 /* groovylint-disable CompileStatic, DuplicateListLiteral, DuplicateMapLiteral, DuplicateStringLiteral, GStringExpressionWithinString, LineLength, NestedBlockDepth, NoDef, VariableTypeRequired */
 
-@Library('app-shared-library')
+@Library('app-shared-library')_
 
 pipeline {
     agent { label 'docker-runner'}
@@ -85,7 +85,7 @@ pipeline {
     //             publishStage()
     //         }
     //     }
-    // }
+    }
 
     post {
         always {
