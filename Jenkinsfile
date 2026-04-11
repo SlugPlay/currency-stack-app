@@ -40,21 +40,23 @@ pipeline {
             }
         }
 
-    //     stage('pre-build-security'){
-    //         parallel{
-    //             stage('secret-detect') {
-    //                 steps {
-    //                     secretDetectStage()
-    //                 }
-    //             }
+        stage('pre-build-security'){
+            parallel{
+                stage('secret-detect') {
+                    steps {
+                        script {
+                            secretDetectStage()
+                        }
+                    }
+                }
 
-    //             stage('SAST') {
-    //                 steps {
-    //                     sastStage()
-    //                 }
-    //             }
-    //         }
-    //     }
+                stage('SAST') {
+                    steps {
+                        sastStage()
+                    }
+                }
+            }
+        }
 
     //     stage('Build') {
     //         steps {
