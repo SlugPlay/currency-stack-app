@@ -5,7 +5,7 @@
 pipeline {
     agent { label 'docker-runner' }
 
-    enviroment {
+    environment {
         CI_REGISTRY = 'education-git.yadro.com:5050/education/devops/2026/m.nasonov/currency-stack/app'
         IMAGE_BASE = "${CI_REGISTRY}/currency-app-min"
         IMAGE_TAG = "${env.TAG_NAME ?: env.GIT_COMMIT[0..7]}"
