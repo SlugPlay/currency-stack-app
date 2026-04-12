@@ -52,7 +52,9 @@ pipeline {
 
                 stage('SAST') {
                     steps {
-                        sastStage()
+                        script {
+                            sastStage()
+                        }
                     }
                 }
             }
