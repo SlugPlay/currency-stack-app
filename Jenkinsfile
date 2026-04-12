@@ -3,7 +3,7 @@
 @Library('jenkins-app-shared-library') _
 
 pipeline {
-    agent { label 'docker-runner'}
+    agent { label 'docker-runner' }
 
     enviroment {
         CI_REGISTRY = 'education-git.yadro.com:5050/education/devops/2026/m.nasonov/currency-stack/app'
