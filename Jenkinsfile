@@ -8,7 +8,7 @@ pipeline {
     environment {
         IMAGE_BASE = 'slugplayworking/currency-app-min'
         IMAGE_TAG = ''
-        IMAGE_NAME = "${IMAGE_BASE}:${IMAGE_TAG}"
+        IMAGE_NAME = ''
         IMAGE_NAME_LATEST = ''
         DOCKERFILE_PATH = 'build/Dockerfile'
     }
