@@ -6,11 +6,9 @@ pipeline {
     agent { label 'docker-runner' }
 
     environment {
-        CI_REGISTRY = 'education-git.yadro.com:5050/education/devops/2026/m.nasonov/currency-stack/app'
-        IMAGE_BASE = "${CI_REGISTRY}/currency-app-min"
+        IMAGE_BASE = 'slugplayworking/currency-app-min'
         IMAGE_TAG = "${env.TAG_NAME ?: env.GIT_COMMIT[0..7]}"
         IMAGE_NAME = "${IMAGE_BASE}:${IMAGE_TAG}"
-
         IMAGE_NAME_LATEST = "${env.IMAGE_BASE}:latest"
         DOCKERFILE_PATH = 'build/Dockerfile'
     }
