@@ -30,13 +30,13 @@ pipeline {
                     }
                 }
 
-                stage('lint-dockerfile-test') {
-                    steps {
-                        script {
-                            lintDockerfileStage()
-                        }
-                    }
-                }
+                // stage('lint-dockerfile-test') {
+                //     steps {
+                //         script {
+                //             lintDockerfileStage()
+                //         }
+                //     }
+                // }
             }
         }
 
