@@ -5,14 +5,6 @@
 pipeline {
     agent { label 'docker-runner' }
 
-    environment {
-        IMAGE_BASE = 'slugplayworking/currency-app-min'
-        IMAGE_TAG = ''
-        IMAGE_NAME = ''
-        IMAGE_NAME_LATEST = ''
-        DOCKERFILE_PATH = 'build/Dockerfile'
-    }
-
     stages {
         stage('init') {
             steps {
