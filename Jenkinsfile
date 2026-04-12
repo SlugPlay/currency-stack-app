@@ -109,6 +109,7 @@ pipeline {
         always {
             cleanWs()
             sh 'docker logout'
+            sh 'docker images prune -f'
         }
     }
 }
