@@ -7,18 +7,20 @@ pipeline {
 
     environment {
         IMAGE_BASE = 'slugplayworking/currency-app-min'
-        IMAGE_TAG = "${env.TAG_NAME ?: env.GIT_COMMIT[0..7]}"
+        IMAGE_TAG = ''
         IMAGE_NAME = "${IMAGE_BASE}:${IMAGE_TAG}"
-        IMAGE_NAME_LATEST = "${env.IMAGE_BASE}:latest"
+        IMAGE_NAME_LATEST = ''
         DOCKERFILE_PATH = 'build/Dockerfile'
     }
 
     stages {
-        // stage('init') {
-        //     steps {
-        //         initStage()
-        //     }
-        // }
+        stage('init') {
+            steps {
+                script {
+                    initStage()
+                }
+            }
+        }
 
         // stage('pre-build-tests') {
         //     parallel {
