@@ -12,8 +12,8 @@ pipeline {
         //     }
         // }
 
-        stage('pre-build-tests'){
-            parallel{
+        stage('pre-build-tests') {
+            parallel {
                 stage('unit-test') {
                     steps {
                         unitTestsStage()
@@ -21,27 +21,25 @@ pipeline {
                 }
 
                 stage('lint-src-test') {
-                    agent {
-                        docker {
-                            image 'golangci/golangci-lint:v2.11.4@sha256:72bcd68512b4e27540dd3a778a1b7afd45759d8145cfb3c089f1d7af53e718e9'
-                            reuseNode true
-                        }
-                    }
                     steps {
-                        lintSrcStage()
+                        script {
+                            lintSrcStage()
+                        }
                     }
                 }
 
                 stage('lint-dockerfile-test') {
                     steps {
-                        lintDockerfileStage()
+                        script {
+                            lintDockerfileStage()
+                        }
                     }
                 }
             }
         }
 
-        stage('pre-build-security'){
-            parallel{
+        stage('pre-build-security') {
+            parallel {
                 stage('secret-detect') {
                     steps {
                         script {
