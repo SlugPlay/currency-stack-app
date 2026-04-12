@@ -90,11 +90,11 @@ pipeline {
                 //     }
                 // }
 
-                // stage('SBOM-generating') {
-                //     steps {
-                //         sbomGeneratingStage()
-                //     }
-                // }
+                stage('SBOM-generating') {
+                    steps {
+                        sbomGeneratingStage()
+                    }
+                }
             }
         }
     }
