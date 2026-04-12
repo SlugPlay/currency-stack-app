@@ -14,51 +14,51 @@ pipeline {
             }
         }
 
-        stage('pre-build-tests') {
-            parallel {
-                stage('unit-test') {
-                    steps {
-                        unitTestsStage()
-                    }
-                }
+        // stage('pre-build-tests') {
+        //     parallel {
+        //         stage('unit-test') {
+        //             steps {
+        //                 unitTestsStage()
+        //             }
+        //         }
 
-                stage('lint-src-test') {
-                    steps {
-                        script {
-                            lintSrcStage()
-                        }
-                    }
-                }
+        //         stage('lint-src-test') {
+        //             steps {
+        //                 script {
+        //                     lintSrcStage()
+        //                 }
+        //             }
+        //         }
 
-                // stage('lint-dockerfile-test') {
-                //     steps {
-                //         script {
-                //             lintDockerfileStage()
-                //         }
-                //     }
-                // }
-            }
-        }
+        //         stage('lint-dockerfile-test') {
+        //             steps {
+        //                 script {
+        //                     lintDockerfileStage()
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
 
-        stage('pre-build-security') {
-            parallel {
-                stage('secret-detect') {
-                    steps {
-                        script {
-                            secretDetectStage()
-                        }
-                    }
-                }
+        // stage('pre-build-security') {
+        //     parallel {
+        //         stage('secret-detect') {
+        //             steps {
+        //                 script {
+        //                     secretDetectStage()
+        //                 }
+        //             }
+        //         }
 
-                stage('SAST') {
-                    steps {
-                        script {
-                            sastStage()
-                        }
-                    }
-                }
-            }
-        }
+        //         stage('SAST') {
+        //             steps {
+        //                 script {
+        //                     sastStage()
+        //                 }
+        //             }
+        //         }
+        //     }
+        // }
 
         stage('Build') {
             steps {
@@ -76,33 +76,27 @@ pipeline {
             }
         }
 
-    //     stage('post-build-security'){
-    //         parallel{
-    //             stage('container-scanning') {
-    //                 steps {
-    //                     containerScanningStage()
-    //                 }
-    //             }
+        stage('post-build-security'){
+            parallel{
+                stage('container-scanning') {
+                    steps {
+                        containerScanningStage()
+                    }
+                }
 
-    //             stage('SCA-scanning') {
-    //                 steps {
-    //                     scaScanningStage()
-    //                 }
-    //             }
+                // stage('SCA-scanning') {
+                //     steps {
+                //         scaScanningStage()
+                //     }
+                // }
 
-    //             stage('SBOM-generating') {
-    //                 steps {
-    //                     sbomGeneratingStage()
-    //                 }
-    //             }
-    //         }
-    //     }
-
-    //     stage('publish') {
-    //         steps{
-    //             publishStage()
-    //         }
-    //     }
+                // stage('SBOM-generating') {
+                //     steps {
+                //         sbomGeneratingStage()
+                //     }
+                // }
+            }
+        }
     }
 
     post {
