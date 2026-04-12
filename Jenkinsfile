@@ -14,51 +14,51 @@ pipeline {
             }
         }
 
-        // stage('pre-build-tests') {
-        //     parallel {
-        //         stage('unit-test') {
-        //             steps {
-        //                 unitTestsStage()
-        //             }
-        //         }
+        stage('pre-build-tests') {
+            parallel {
+                stage('unit-test') {
+                    steps {
+                        unitTestsStage()
+                    }
+                }
 
-        //         stage('lint-src-test') {
-        //             steps {
-        //                 script {
-        //                     lintSrcStage()
-        //                 }
-        //             }
-        //         }
+                stage('lint-src-test') {
+                    steps {
+                        script {
+                            lintSrcStage()
+                        }
+                    }
+                }
 
-        //         stage('lint-dockerfile-test') {
-        //             steps {
-        //                 script {
-        //                     lintDockerfileStage()
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
+                stage('lint-dockerfile-test') {
+                    steps {
+                        script {
+                            lintDockerfileStage()
+                        }
+                    }
+                }
+            }
+        }
 
-        // stage('pre-build-security') {
-        //     parallel {
-        //         stage('secret-detect') {
-        //             steps {
-        //                 script {
-        //                     secretDetectStage()
-        //                 }
-        //             }
-        //         }
+        stage('pre-build-security') {
+            parallel {
+                stage('secret-detect') {
+                    steps {
+                        script {
+                            secretDetectStage()
+                        }
+                    }
+                }
 
-        //         stage('SAST') {
-        //             steps {
-        //                 script {
-        //                     sastStage()
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
+                stage('SAST') {
+                    steps {
+                        script {
+                            sastStage()
+                        }
+                    }
+                }
+            }
+        }
 
         stage('Build') {
             steps {
@@ -76,23 +76,29 @@ pipeline {
             }
         }
 
+        stage('SBOM-generating') {
+            steps {
+                script {
+                    sbomGeneratingStage()
+                }
+            }
+        }
+
         stage('post-build-security'){
             parallel{
                 stage('container-scanning') {
                     steps {
-                        containerScanningStage()
+                        script {
+                            containerScanningStage()
+                        }
                     }
                 }
 
-                // stage('SCA-scanning') {
-                //     steps {
-                //         scaScanningStage()
-                //     }
-                // }
-
-                stage('SBOM-generating') {
+                stage('SCA-scanning') {
                     steps {
-                        sbomGeneratingStage()
+                        script {
+                            scaScanningStage()
+                        }
                     }
                 }
             }
@@ -103,7 +109,7 @@ pipeline {
         always {
             cleanWs()
             sh 'docker logout'
-            sh 'docker images prune -f'
+            sh 'docker image prune -f'
         }
     }
 }
