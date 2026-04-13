@@ -48,6 +48,13 @@ pipeline {
                 sh 'docker compose -f ./deploy/docker-compose.hardened.yml --env-file .env up -d'
             }
         }
+
+        stage('smoke-tests') {
+            steps {
+                sh 'curl -sf -X GET --max-time 5 http://10.184.0.84:8081/info'
+                sh 'curl -sf -X GET --max-time 5 http://10.184.0.81:8081/info'
+            }
+        }
     }
 
     post {
