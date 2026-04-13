@@ -116,8 +116,16 @@ pipeline {
             steps {
                 build job: 'app-deploy-pipeline',
                 parameters: [
-                    string(name: 'IMAGE_TAG',  value: env.IMAGE_TAG),
-                    string(name: 'ENVIRONMENT',     value: env.ENVIROMENT)
+                    string(
+                        name: 'IMAGE_TAG',
+                        defaultValue: 'scriptcrunch',
+                        value: env.IMAGE_TAG
+                    ),
+                    choice(
+                        choices: ['staging', 'production'],
+                        name: 'ENVIRONMENT',
+                        value: env.ENVIROMENT
+                    )
                 ]
             }
         }
