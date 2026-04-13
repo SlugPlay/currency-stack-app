@@ -12,18 +12,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 cleanWs()
-
-                checkout changelog: false, poll: false, scm: scmGit(
-                    branches: [
-                        // [name: '*/main'],
-                        [name: '*/m.nasonov/advanced-cicd']
-                    ],
-                    extensions: [],
-                    userRemoteConfigs: [[
-                        credentialsId: 'b64bf67e-03b9-4dc8-b874-4c61c5b91373',
-                        url: 'https://education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/app'
-                    ]]
-                )
+                checkout scm
             }
         }
 
