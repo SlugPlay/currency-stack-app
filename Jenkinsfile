@@ -114,7 +114,7 @@ pipeline {
 
         stage('deploy') {
             steps {
-                build job: 'app-deploy-pipeline',
+                build job: 'currency-stack/app-deploy-pipeline',
                 parameters: [
                     string(
                         name: 'IMAGE_TAG',
