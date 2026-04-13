@@ -46,10 +46,6 @@ pipeline {
                     steps {
                         script {
                             secretDetectStage()
-                            echo "ENTRYPOINT value: '${env.ENTRYPOINT}'"
-                            echo "ENTRYPOINT is null: ${env.ENTRYPOINT == null}"
-                            echo "All env vars:"
-                            sh 'env | grep -E "ENTRYPOINT|ENVIRONMENT|IMAGE" || true'
                         }
                     }
                 }
