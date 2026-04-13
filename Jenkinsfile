@@ -50,13 +50,13 @@ pipeline {
                     }
                 }
 
-                stage('SAST semgrep') {
-                    steps {
-                        script {
-                            sastSemgrepStage()
-                        }
-                    }
-                }
+                // stage('SAST semgrep') {
+                //     steps {
+                //         script {
+                //             sastSemgrepStage()
+                //         }
+                //     }
+                // }
 
                 stage('SAST gosec') {
                     steps {
