@@ -46,6 +46,7 @@ pipeline {
                 sh 'ls -al'
                 sh 'whoami'
                 sh 'pwd'
+                sh 'cat ./.env'
             }
         }
 
