@@ -1,11 +1,27 @@
 /* groovylint-disable CompileStatic, DuplicateListLiteral, DuplicateMapLiteral, DuplicateStringLiteral, GStringExpressionWithinString, LineLength, NestedBlockDepth, NoDef, VariableTypeRequired */
 pipeline {
-    agent none
+    agent agent { label "${env.ENVIRONMENT}"}
 
     stages {
+        stage('Checkout') {
+            steps {
+                cleanWs()
+
+                checkout changelog: false, poll: false, scm: scmGit(
+                    branches: [
+                        // [name: '*/main'],
+                        [name: '*/m.nasonov/advanced-cicd']
+                    ],
+                    extensions: [],
+                    userRemoteConfigs: [[
+                        credentialsId: 'b64bf67e-03b9-4dc8-b874-4c61c5b91373',
+                        url: 'https://education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/app'
+                    ]]
+                )
+            }
+        }
 
         stage('Deploy') {
-            agent { label "${env.ENVIRONMENT}"}
             steps {
                 sh 'ls -al'
                 sh 'whoami'
