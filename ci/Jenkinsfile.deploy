@@ -39,6 +39,8 @@ pipeline {
                     sh 'sed -i "s|IMAGE_NAME=.*|IMAGE_NAME=${IMAGE_NAME}|" ./.env'
                     sh 'sed -i "s|VERSION=.*|VERSION=${IMAGE_TAG}|" ./.env'
                     sh "sed -i 's|AUTHOR=.*|AUTHOR=${gitAuthor}|' ./.env"
+
+                    env.PORT = sh(script: "sed -n 's/^PORT=//p' .env", returnStdout: true).trim()
                 }
             }
         }
@@ -50,9 +52,23 @@ pipeline {
         }
 
         stage('smoke-tests') {
+            environment {
+                STAGING_HOST = credentials('staging-host-01')
+                PRODUCTION_HOST = credentials('production-host-01')
+            }
             steps {
-                sh 'curl -sf -X GET --max-time 5 http://10.184.0.84:8081/info'
-                sh 'curl -sf -X GET --max-time 5 http://10.184.0.81:8081/info'
+                def hostName
+
+                script {
+                    if (env.ENVIRONMENT == "staging") {
+                        hostName = env.STAGING_HOST
+                    } else {
+                        hostName = env.PRODUCTION_HOST
+                    }
+                }
+
+                sh "curl -sf -X GET --max-time 5 http://${hostName}:${env.PORT}/info"
+                sh "curl -sf -X GET --max-time 5 http://${hostName}:${env.PORT}/info/currency"
             }
         }
     }
