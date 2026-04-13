@@ -45,11 +45,7 @@ pipeline {
 
         stage('deploy') {
             steps {
-                script {
-                    def workspace = pwd()
-
-                    sh "docker compose -f ${workspace}/deploy/docker-compose.hardened.yml --env-file ${workspace}/.env up -d"
-                }
+                sh 'docker compose -f ./deploy/docker-compose.hardened.yml --env-file .env up -d'
             }
         }
     }
