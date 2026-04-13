@@ -45,10 +45,7 @@ pipeline {
 
         stage('deploy') {
             steps {
-                sh 'ls -al'
-                sh 'whoami'
-                sh 'pwd'
-                sh 'cat ./.env'
+                sh 'docker compose -f ./docker-compose.hardened.yml --env-file ./.env up -d'
             }
         }
     }
