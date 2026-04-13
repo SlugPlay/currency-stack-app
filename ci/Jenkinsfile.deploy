@@ -57,18 +57,16 @@ pipeline {
                 PRODUCTION_HOST = credentials('production-host-01')
             }
             steps {
-                def hostName
-
                 script {
                     if (env.ENVIRONMENT == "staging") {
-                        hostName = env.STAGING_HOST
+                        env.TARGET_HOST = env.STAGING_HOST
                     } else {
-                        hostName = env.PRODUCTION_HOST
+                        env.TARGET_HOST = env.PRODUCTION_HOST
                     }
                 }
 
-                sh "curl -sf -X GET --max-time 5 http://${hostName}:${env.PORT}/info"
-                sh "curl -sf -X GET --max-time 5 http://${hostName}:${env.PORT}/info/currency"
+                sh "curl -sf -X GET --max-time 5 http://${env.TARGET_HOST}:${env.PORT}/info"
+                sh "curl -sf -X GET --max-time 5 http://${env.TARGET_HOST}:${env.PORT}/info/currency"
             }
         }
     }
