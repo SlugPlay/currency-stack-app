@@ -1,6 +1,6 @@
 /* groovylint-disable CompileStatic, DuplicateListLiteral, DuplicateMapLiteral, DuplicateStringLiteral, GStringExpressionWithinString, LineLength, NestedBlockDepth, NoDef, VariableTypeRequired */
 pipeline {
-    agent agent { label "${params.ENVIRONMENT}"}
+    agent { label "${params.ENVIRONMENT}"}
 
     stages {
         stage('Checkout') {
