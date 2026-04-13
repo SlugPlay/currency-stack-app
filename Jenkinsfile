@@ -111,6 +111,16 @@ pipeline {
                 }
             }
         }
+
+        stage('deploy') {
+            steps {
+                build job: 'app-deploy-pipeline',
+                parameters: [
+                    string(name: 'IMAGE_TAG',  value: env.IMAGE_TAG),
+                    string(name: 'ENVIRONMENT',     value: env.ENVIROMENT)
+                ]
+            }
+        }
     }
 
     post {

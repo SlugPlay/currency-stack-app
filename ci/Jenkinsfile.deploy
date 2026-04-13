@@ -1,0 +1,21 @@
+/* groovylint-disable CompileStatic, DuplicateListLiteral, DuplicateMapLiteral, DuplicateStringLiteral, GStringExpressionWithinString, LineLength, NestedBlockDepth, NoDef, VariableTypeRequired */
+pipeline {
+    agent none
+
+    stages {
+
+        stage('Deploy') {
+            agent { label "${env.ENVIRONMENT}"}
+            steps {
+                sh 'ls -al'
+                sh 'whoami'
+                sh 'pwd'
+            }
+        }
+    }
+    // post {
+    //     always {
+    //         cleanWs()
+    //     }
+    // }
+}
