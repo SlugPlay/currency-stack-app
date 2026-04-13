@@ -45,7 +45,7 @@ pipeline {
 
         stage('deploy') {
             steps {
-                sh 'docker compose -f ./deploy/docker-compose.hardened.yml --env-file ./.env up -d'
+                sh 'docker compose -f ./deploy/docker-compose.hardened.yml --env-file ../.env up -d'
             }
         }
     }
