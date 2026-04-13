@@ -118,11 +118,9 @@ pipeline {
                 parameters: [
                     string(
                         name: 'IMAGE_TAG',
-                        defaultValue: 'scriptcrunch',
                         value: env.IMAGE_TAG
                     ),
-                    choice(
-                        choices: ['staging', 'production'],
+                    string(
                         name: 'ENVIRONMENT',
                         value: env.ENVIROMENT
                     )
