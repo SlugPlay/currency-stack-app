@@ -14,51 +14,59 @@ pipeline {
             }
         }
 
-        // stage('pre-build-tests') {
-        //     parallel {
-        //         stage('unit-test') {
-        //             steps {
-        //                 unitTestsStage()
-        //             }
-        //         }
+        stage('pre-build-tests') {
+            parallel {
+                stage('unit-test') {
+                    steps {
+                        unitTestsStage()
+                    }
+                }
 
-        //         stage('lint-src-test') {
-        //             steps {
-        //                 script {
-        //                     lintSrcStage()
-        //                 }
-        //             }
-        //         }
+                stage('lint-src-test') {
+                    steps {
+                        script {
+                            lintSrcStage()
+                        }
+                    }
+                }
 
-        //         stage('lint-dockerfile-test') {
-        //             steps {
-        //                 script {
-        //                     lintDockerfileStage()
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
+                stage('lint-dockerfile-test') {
+                    steps {
+                        script {
+                            lintDockerfileStage()
+                        }
+                    }
+                }
+            }
+        }
 
-        // stage('pre-build-security') {
-        //     parallel {
-        //         stage('secret-detect') {
-        //             steps {
-        //                 script {
-        //                     secretDetectStage()
-        //                 }
-        //             }
-        //         }
+        stage('pre-build-security') {
+            parallel {
+                stage('secret-detect') {
+                    steps {
+                        script {
+                            secretDetectStage()
+                        }
+                    }
+                }
 
-        //         stage('SAST') {
-        //             steps {
-        //                 script {
-        //                     sastStage()
-        //                 }
-        //             }
-        //         }
-        //     }
-        // }
+                stage('SAST semgrep') {
+                    steps {
+                        script {
+                            sastSemgrepStage()
+                        }
+                    }
+                }
+
+                stage('SAST gosec') {
+                    steps {
+                        script {
+                            sastGosecStage()
+                        }
+                    }
+                }
+            }
+        }
 
         stage('Build') {
             steps {
