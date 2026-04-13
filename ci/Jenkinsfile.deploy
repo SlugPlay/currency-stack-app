@@ -2,6 +2,12 @@
 pipeline {
     agent { label "${params.ENVIRONMENT}"}
 
+    environment {
+        IMAGE_BASE = 'slugplayworking/currency-app-min'
+        IMAGE_TAG = "${params.IMAGE_TAG}"
+        IMAGE_NAME = "${env.IMAGE_BASE}:${env.IMAGE_TAG}"
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -21,11 +27,26 @@ pipeline {
             }
         }
 
-        stage('Deploy') {
+        stage('configure-env') {
+            environment {
+                DEPLOY_ENV = credentials('app-pipeline-env-file')
+            }
+            steps {
+                // configure env
+                // sh 'chown -R 1000:1000 ./'
+                sh 'cat ${DEPLOY_ENV} > ./.env'
+                sh 'sed -i "s|IMAGE_NAME=.*|IMAGE_NAME=${IMAGE_NAME}|" ./.env'
+                sh 'sed -i "s|VERSION=.*|VERSION=${IMAGE_TAG}|" ./.env'
+                sh 'sed -i "s|AUTHOR=.*|AUTHOR=${gitlabUserName}|" ./.env'
+            }
+        }
+
+        stage('deploy') {
             steps {
                 sh 'ls -al'
                 sh 'whoami'
                 sh 'pwd'
+                sh 'sleep 99999'
             }
         }
     }
