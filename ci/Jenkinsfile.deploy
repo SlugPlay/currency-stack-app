@@ -32,12 +32,14 @@ pipeline {
                 DEPLOY_ENV = credentials('app-pipeline-env-file')
             }
             steps {
-                // configure env
-                // sh 'chown -R 1000:1000 ./'
-                sh 'cat ${DEPLOY_ENV} > ./.env'
-                sh 'sed -i "s|IMAGE_NAME=.*|IMAGE_NAME=${IMAGE_NAME}|" ./.env'
-                sh 'sed -i "s|VERSION=.*|VERSION=${IMAGE_TAG}|" ./.env'
-                sh 'sed -i "s|AUTHOR=.*|AUTHOR=${gitlabUserName}|" ./.env'
+                script {
+                    def gitAuthor = sh(script: "git log -1 --pretty=format:'%an'", returnStdout: true).trim()
+
+                    sh 'cat ${DEPLOY_ENV} > ./.env'
+                    sh 'sed -i "s|IMAGE_NAME=.*|IMAGE_NAME=${IMAGE_NAME}|" ./.env'
+                    sh 'sed -i "s|VERSION=.*|VERSION=${IMAGE_TAG}|" ./.env'
+                    sh 'sed -i "s|AUTHOR=.*|AUTHOR=${gitAuthor}|" ./.env'
+                }
             }
         }
 
