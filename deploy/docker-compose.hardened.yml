@@ -11,6 +11,8 @@ services:
       retries: 4
       start_period: 15s
     restart: unless-stopped
+    env_file:
+      - ../env
     networks:
       - currency-network
     logging:
