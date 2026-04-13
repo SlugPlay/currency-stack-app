@@ -127,6 +127,12 @@ pipeline {
                 ]
             }
         }
+
+        stage('smoke-tests') {
+            steps {
+                sh ''
+            }
+        }
     }
 
     post {
