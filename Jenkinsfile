@@ -168,6 +168,7 @@ pipeline {
             cleanWs()
             sh 'docker logout'
             sh 'docker system prune -f'
+            echo 'Cleaning Complete!'
         }
     }
 }
