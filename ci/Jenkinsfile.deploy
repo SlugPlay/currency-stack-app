@@ -38,7 +38,7 @@ pipeline {
                     sh 'cat ${DEPLOY_ENV} > ./.env'
                     sh 'sed -i "s|IMAGE_NAME=.*|IMAGE_NAME=${IMAGE_NAME}|" ./.env'
                     sh 'sed -i "s|VERSION=.*|VERSION=${IMAGE_TAG}|" ./.env'
-                    sh 'sed -i "s|AUTHOR=.*|AUTHOR=${gitAuthor}|" ./.env'
+                    sh "sed -i 's|AUTHOR=.*|AUTHOR=${gitAuthor}|' ./.env"
                 }
             }
         }
