@@ -69,6 +69,13 @@ pipeline {
         }
 
         stage('Build') {
+            when {
+                anyOf {
+                    expression { env.ENTRYPOINT == 'tag' }
+                    expression { env.ENTRYPOINT == 'main-branch' }
+                    expression { env.ENTRYPOINT == 'merge-request' }
+                }
+            }
             steps {
                 script {
                     buildStage()
@@ -77,6 +84,13 @@ pipeline {
         }
 
         stage('Publish') {
+            when {
+                anyOf {
+                    expression { env.ENTRYPOINT == 'tag' }
+                    expression { env.ENTRYPOINT == 'main-branch' }
+                    expression { env.ENTRYPOINT == 'merge-request' }
+                }
+            }
             steps {
                 script {
                     publishStage()
@@ -85,6 +99,13 @@ pipeline {
         }
 
         stage('SBOM-generating') {
+            when {
+                anyOf {
+                    expression { env.ENTRYPOINT == 'tag' }
+                    expression { env.ENTRYPOINT == 'main-branch' }
+                    expression { env.ENTRYPOINT == 'merge-request' }
+                }
+            }
             steps {
                 script {
                     sbomGeneratingStage()
@@ -93,6 +114,13 @@ pipeline {
         }
 
         stage('post-build-security'){
+            when {
+                anyOf {
+                    expression { env.ENTRYPOINT == 'tag' }
+                    expression { env.ENTRYPOINT == 'main-branch' }
+                    expression { env.ENTRYPOINT == 'merge-request' }
+                }
+            }
             parallel{
                 stage('container-scanning') {
                     steps {
@@ -113,6 +141,12 @@ pipeline {
         }
 
         stage('deploy') {
+            when {
+                anyOf {
+                    expression { env.ENTRYPOINT == 'tag' }
+                    expression { env.ENTRYPOINT == 'main-branch' }
+                }
+            }
             steps {
                 build job: 'currency-stack/app-deploy-pipeline',
                 parameters: [
