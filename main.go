@@ -8,6 +8,7 @@ import (
 
 	"log"
 	"net/http"
+	"time"
 )
 
 func main() {
@@ -21,8 +22,9 @@ func main() {
 	currency.NewHandler(conf, currencyService, mainRouter)
 
 	httpServer := &http.Server{
-		Addr:    conf.Port,
-		Handler: mainRouter,
+		Addr:              conf.Port,
+		Handler:           mainRouter,
+		ReadHeaderTimeout: 10 * time.Second,
 	}
 
 	log.Printf("Application started on port %s", conf.Port)
