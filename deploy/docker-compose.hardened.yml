@@ -12,7 +12,7 @@ services:
       start_period: 15s
     restart: unless-stopped
     env_file:
-      - .env
+      - ../.env
     networks:
       - currency-network
     logging:
