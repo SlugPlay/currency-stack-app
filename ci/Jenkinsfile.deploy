@@ -16,48 +16,70 @@ pipeline {
             }
         }
 
-        stage('configure-env') {
-            environment {
-                DEPLOY_ENV = credentials('app-pipeline-env-file')
-            }
+        // stage('configure-env') {
+        //     environment {
+        //         DEPLOY_ENV = credentials('app-pipeline-env-file')
+        //     }
+        //     steps {
+        //         script {
+        //             def gitAuthor = sh(script: "git log -1 --pretty=format:'%an'", returnStdout: true).trim()
+
+        //             sh 'cat ${DEPLOY_ENV} > ./.env'
+        //             sh 'sed -i "s|IMAGE_NAME=.*|IMAGE_NAME=${IMAGE_NAME}|" ./.env'
+        //             sh 'sed -i "s|VERSION=.*|VERSION=${IMAGE_TAG}|" ./.env'
+        //             sh "sed -i 's|AUTHOR=.*|AUTHOR=${gitAuthor}|' ./.env"
+
+        //             env.PORT = sh(script: "sed -n 's/^PORT=//p' .env", returnStdout: true).trim()
+        //         }
+        //     }
+        // }
+
+        // stage('deploy') {
+        //     steps {
+        //         sh 'docker compose -f ./deploy/docker-compose.hardened.yml --env-file .env up -d'
+        //     }
+        // }
+
+        stage('update-helm-values') {
             steps {
                 script {
-                    def gitAuthor = sh(script: "git log -1 --pretty=format:'%an'", returnStdout: true).trim()
+                    def valuesFile = "values-${params.ENVIRONMENT}.yaml"
 
-                    sh 'cat ${DEPLOY_ENV} > ./.env'
-                    sh 'sed -i "s|IMAGE_NAME=.*|IMAGE_NAME=${IMAGE_NAME}|" ./.env'
-                    sh 'sed -i "s|VERSION=.*|VERSION=${IMAGE_TAG}|" ./.env'
-                    sh "sed -i 's|AUTHOR=.*|AUTHOR=${gitAuthor}|' ./.env"
-
-                    env.PORT = sh(script: "sed -n 's/^PORT=//p' .env", returnStdout: true).trim()
-                }
-            }
-        }
-
-        stage('deploy') {
-            steps {
-                sh 'docker compose -f ./deploy/docker-compose.hardened.yml --env-file .env up -d'
-            }
-        }
-
-        stage('smoke-tests') {
-            environment {
-                STAGING_HOST = credentials('staging-host-01')
-                PRODUCTION_HOST = credentials('production-host-01')
-            }
-            steps {
-                script {
-                    if (env.ENVIRONMENT == "staging") {
-                        env.TARGET_HOST = env.STAGING_HOST
-                    } else {
-                        env.TARGET_HOST = env.PRODUCTION_HOST
+                    withCredentials([
+                        string(credentialsId: 'jenkins-app-helm-charts-access-token', variable: 'APP_HELM_REPO_TOKEN')
+                    ]) {
+                        sh "git clone https://oauth2:${APP_HELM_REPO_TOKEN}@education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/app-helm-charts.git"
+                        sh 'cd app-helm-charts'
+                        sh ''
+                        sh 'git config user.email "jenkins@app-pipeline.com"'
+                        sh 'git config user.name "jenkins-app-pipeline"'
+                        sh "git add ${valuesFile}"
+                        sh 'git diff --cached --quiet && echo "No changes" && exit 0'
+                        sh 'git commit -m "cicd: update image tag to ${env.IMAGE_TAG} in ${valuesFile}"'
+                        sh 'git push origin main'
                     }
                 }
-
-                sh "curl -sf -X GET --max-time 5 http://${env.TARGET_HOST}:${env.PORT}/info"
-                sh "curl -sf -X GET --max-time 5 http://${env.TARGET_HOST}:${env.PORT}/info/currency"
             }
         }
+
+        // stage('smoke-tests') {
+        //     environment {
+        //         STAGING_HOST = credentials('staging-host-01')
+        //         PRODUCTION_HOST = credentials('production-host-01')
+        //     }
+        //     steps {
+        //         script {
+        //             if (env.ENVIRONMENT == "staging") {
+        //                 env.TARGET_HOST = env.STAGING_HOST
+        //             } else {
+        //                 env.TARGET_HOST = env.PRODUCTION_HOST
+        //             }
+        //         }
+
+        //         sh "curl -sf -X GET --max-time 5 http://${env.TARGET_HOST}:${env.PORT}/info"
+        //         sh "curl -sf -X GET --max-time 5 http://${env.TARGET_HOST}:${env.PORT}/info/currency"
+        //     }
+        // }
     }
 
     post {
