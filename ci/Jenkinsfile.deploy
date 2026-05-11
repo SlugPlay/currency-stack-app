@@ -44,6 +44,7 @@ pipeline {
             agent {
                 docker {
                     image 'alpine:3.22'
+                    label 'docker-runner'
                 }
             }
             steps {
