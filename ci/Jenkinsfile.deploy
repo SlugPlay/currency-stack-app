@@ -74,6 +74,7 @@ pipeline {
                     ]) {
                         sh 'ls -al'
                         sh 'apk add yq'
+                        sh 'apk add git'
                         sh "git clone https://oauth2:${APP_HELM_REPO_TOKEN}@education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/app-helm-charts.git"
                         sh 'ls -al'
                         dir('app-helm-charts') {
