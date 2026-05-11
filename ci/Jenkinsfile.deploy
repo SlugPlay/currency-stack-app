@@ -49,7 +49,7 @@ pipeline {
                         string(credentialsId: 'jenkins-app-helm-charts-access-token', variable: 'APP_HELM_REPO_TOKEN')
                     ]) {
                         sh 'ls -al'
-                        sh "git clone https://oauth2:${APP_HELM_REPO_TOKEN}@education-git.yadro.com/.../app-helm-charts.git"
+                        sh "git clone https://oauth2:${APP_HELM_REPO_TOKEN}@education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/app-helm-charts.git"
                         sh 'ls -al'
                         dir('app-helm-charts') {
                             sh 'ls -al'
