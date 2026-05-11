@@ -9,6 +9,25 @@ pipeline {
     }
 
     stages {
+        stage {'Init'} {
+            steps {
+                script{
+                    def dockerHubLogin() {
+                        // This is temprorary function for solve unathenticated pulls limit issue
+                        withCredentials([
+                                usernamePassword(
+                                    credentialsId: 'dockerhub-creds',
+                                    usernameVariable: 'DOCKERHUB_USER',
+                                    passwordVariable: 'DOCKERHUB_PASS'
+                                )
+                            ]) {
+                                sh "docker login -u ${DOCKERHUB_USER} -p ${DOCKERHUB_PASS}"
+                        }
+                    }
+                }
+            }
+        }
+
         stage('Checkout') {
             steps {
                 cleanWs()
@@ -95,6 +114,9 @@ pipeline {
     post {
         always {
             cleanWs()
+            sh 'docker logout'
+            sh 'docker system prune -f'
+            echo 'Cleaning Complete!'
         }
     }
 }
