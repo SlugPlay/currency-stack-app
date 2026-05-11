@@ -9,9 +9,9 @@ pipeline {
     }
 
     stages {
-        stage {'Init'} {
+        stage('Init') {
             steps {
-                script{
+                script {
                     // This is temprorary function for solve unathenticated pulls limit issue
                     withCredentials([
                             usernamePassword(
@@ -103,10 +103,10 @@ pipeline {
         //             }
         //         }
 
-        //         sh "curl -sf -X GET --max-time 5 http://${env.TARGET_HOST}:${env.PORT}/info"
-        //         sh "curl -sf -X GET --max-time 5 http://${env.TARGET_HOST}:${env.PORT}/info/currency"
-        //     }
-        // }
+    //         sh "curl -sf -X GET --max-time 5 http://${env.TARGET_HOST}:${env.PORT}/info"
+    //         sh "curl -sf -X GET --max-time 5 http://${env.TARGET_HOST}:${env.PORT}/info/currency"
+    //     }
+    // }
     }
 
     post {
