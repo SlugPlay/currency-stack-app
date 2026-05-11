@@ -48,8 +48,11 @@ pipeline {
                     withCredentials([
                         string(credentialsId: 'jenkins-app-helm-charts-access-token', variable: 'APP_HELM_REPO_TOKEN')
                     ]) {
+                        sh 'ls -al'
                         sh "git clone https://oauth2:${APP_HELM_REPO_TOKEN}@education-git.yadro.com/.../app-helm-charts.git"
+                        sh 'ls -al'
                         dir('app-helm-charts') {
+                            sh 'ls -al'
                             sh "yq e '.image.tag = \"${env.IMAGE_TAG}\"' -i ${valuesFile}"
                             sh 'git config user.email "jenkins@app-pipeline.com"'
                             sh 'git config user.name "jenkins-app-pipeline"'
