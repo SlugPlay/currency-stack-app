@@ -48,15 +48,18 @@ pipeline {
                     withCredentials([
                         string(credentialsId: 'jenkins-app-helm-charts-access-token', variable: 'APP_HELM_REPO_TOKEN')
                     ]) {
-                        sh "git clone https://oauth2:${APP_HELM_REPO_TOKEN}@education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/app-helm-charts.git"
-                        sh 'cd app-helm-charts'
-                        sh ''
-                        sh 'git config user.email "jenkins@app-pipeline.com"'
-                        sh 'git config user.name "jenkins-app-pipeline"'
-                        sh "git add ${valuesFile}"
-                        sh 'git diff --cached --quiet && echo "No changes" && exit 0'
-                        sh 'git commit -m "cicd: update image tag to ${env.IMAGE_TAG} in ${valuesFile}"'
-                        sh 'git push origin main'
+                        sh 'ls -al'
+                        sh "git clone https://oauth2:${APP_HELM_REPO_TOKEN}@education-git.yadro.com/.../app-helm-charts.git"
+                        sh 'ls -al'
+                        dir('app-helm-charts') {
+                            sh 'ls -al'
+                            sh "yq e '.image.tag = \"${env.IMAGE_TAG}\"' -i ${valuesFile}"
+                            sh 'git config user.email "jenkins@app-pipeline.com"'
+                            sh 'git config user.name "jenkins-app-pipeline"'
+                            sh "git add ${valuesFile}"
+                            sh "git commit -m 'cicd: update image tag to ${env.IMAGE_TAG} in ${valuesFile}'"
+                            sh 'git push origin main'
+                        }
                     }
                 }
             }
