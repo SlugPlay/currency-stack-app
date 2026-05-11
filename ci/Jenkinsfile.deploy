@@ -1,6 +1,6 @@
 /* groovylint-disable CompileStatic, DuplicateListLiteral, DuplicateMapLiteral, DuplicateStringLiteral, GStringExpressionWithinString, LineLength, NestedBlockDepth, NoDef, VariableTypeRequired */
 pipeline {
-    agent { label "${params.ENVIRONMENT}"}
+    agent { label 'docker-runner'}
 
     environment {
         IMAGE_BASE = 'slugplayworking/currency-app-min'
@@ -41,6 +41,11 @@ pipeline {
         // }
 
         stage('update-helm-values') {
+            agent {
+                docker {
+                    image 'alpine:3.22'
+                }
+            }
             steps {
                 script {
                     def valuesFile = "values-${params.ENVIRONMENT}.yaml"
@@ -49,6 +54,7 @@ pipeline {
                         string(credentialsId: 'jenkins-app-helm-charts-access-token', variable: 'APP_HELM_REPO_TOKEN')
                     ]) {
                         sh 'ls -al'
+                        sh 'apk add yq'
                         sh "git clone https://oauth2:${APP_HELM_REPO_TOKEN}@education-git.yadro.com/education/devops/2026/m.nasonov/currency-stack/app-helm-charts.git"
                         sh 'ls -al'
                         dir('app-helm-charts') {
