@@ -12,7 +12,7 @@ RUN /bin/sh ./build/static-curl/build.sh && \
 
 RUN CGO_ENABLED=0 GOOS=linux go build -o main ./main.go
 
-FROM scratch
+FROM alpine:3.22
 
 WORKDIR /app
 
