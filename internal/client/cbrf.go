@@ -3,6 +3,7 @@ package client
 import (
 	"app/internal/currency"
 
+	"context"
 	"encoding/xml"
 	"net/http"
 	"strconv"
@@ -41,6 +42,24 @@ func NewCBRFClient(url string) *CBRFClient {
 			Timeout: 5 * time.Second,
 		},
 	}
+}
+
+func (c *CBRFClient) Check(ctx context.Context) (string, bool) {
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, c.baseURL, nil)
+	if err != nil {
+		return c.baseURL, false
+	}
+	req.Header.Set("User-Agent", "Mozilla/5.0")
+
+	resp, err := c.httpClient.Do(req)
+	if err != nil {
+		return c.baseURL, false
+	}
+	defer func() {
+		_ = resp.Body.Close()
+	}()
+
+	return c.baseURL, resp.StatusCode >= 200 && resp.StatusCode < 400
 }
 
 func (c *CBRFClient) FetchRates(date string) ([]currency.Currency, error) {
