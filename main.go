@@ -15,9 +15,11 @@ func main() {
 	conf := config.NewConfig()
 	mainRouter := http.NewServeMux()
 
-	health.NewHandler(conf, mainRouter)
-
 	cbrfClient := client.NewCBRFClient(conf.URL)
+
+	healthService := health.NewService(cbrfClient)
+	health.NewHandler(conf, healthService, mainRouter)
+
 	currencyService := currency.NewService(cbrfClient)
 	currency.NewHandler(conf, currencyService, mainRouter)
 

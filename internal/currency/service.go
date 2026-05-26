@@ -14,6 +14,8 @@ func NewService(provider CurrencyProvider) *Service {
 	}
 }
 
+//go:generate mockery --name CurrencyProvider --filename mock_currency_provider.go --outpkg mocks --output ./mocks --structname MockCurrencyProvider
+
 type CurrencyProvider interface {
 	FetchRates(date string) ([]Currency, error)
 }
